@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+
+{% block extra_css %}
+<style>
+    .task-card {
+        transition: all 0.2s ease;
+    }
+    .task-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+    }
+    .status-badge {
+        display: inline-block;
+        padding: 0.25rem 0.75rem;
+        border-radius: 9999px;
+        font-size: 0.875rem;
+        font-weight: 500;
+    }
+    .status-open {
+        background-color: #d1fae5;
+        color: #065f46;
+    }
+    .status-answered {
+        background-color: #dbeafe;
+        color: #1e40af;
+    }
+    .status-closed {
+        background-color: #f3f4f6;
+        color: #4b5563;
+    }
+    .status-expired {
+        background-color: #fee2e2;
+        color: #991b1b;
+    }
+    .vote-btn {
+        transition: all 0.2s ease;
+    }
+    .vote-btn:hover {
+        transform: scale(1.1);
+    }
+    .vote-btn.active {
+        background-color: #3b82f6;
+        color: white;
+    }
+    .vote-btn.active:hover {
+        background-color: #2563eb;
+    }
+    .best-answer-badge {
+        background-color: #fef3c7;
+        border-left: 4px solid #f59e0b;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container mx-auto px-4 py-4">
+    {% block task_content %}{% endblock %}
+</div>
+{% endblock %}

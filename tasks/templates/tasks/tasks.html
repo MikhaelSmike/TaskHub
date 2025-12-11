@@ -1,0 +1,232 @@
+<!-- templates/tasks/task_list.html -->
+{% extends 'tasks/base_task.html' %}
+{% load static %}
+
+{% block title %}Tasks{% endblock title %}
+
+{% block task_content %}
+<div class="mb-8">
+    <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-6">
+        <div>
+            <h1 class="text-3xl font-bold text-gray-900">Tasks & Questions</h1>
+            <p class="text-gray-600 mt-2">Browse questions from students in grades 1-12</p>
+        </div>
+        <a href="{% url 'tasks:create_task' %}" 
+           class="mt-4 md:mt-0 bg-blue-600 hover:bg-blue-700 text-white font-medium py-3 px-6 rounded-lg transition duration-200 flex items-center">
+            <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
+            </svg>
+            Ask a Question
+        </a>
+    </div>
+
+    <!-- Filter Section -->
+    <div class="bg-white rounded-xl shadow p-6 mb-6">
+        <form method="get" class="grid grid-cols-1 md:grid-cols-4 gap-4">
+            <!-- Status Filter -->
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2">Status</label>
+                <select name="status" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                    <option value="">All Statuses</option>
+                    {% for value, label in status_choices %}
+                        <option value="{{ value }}" {% if status == value %}selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <!-- Subject Filter -->
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2">Subject</label>
+                <select name="subject" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                    <option value="">All Subjects</option>
+                    {% for subject in subjects %}
+                        <option value="{{ subject.id }}" {% if subject_id|add:0 == subject.id %}selected{% endif %}>{{ subject.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <!-- Grade Filter -->
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2">Grade</label>
+                <select name="grade" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                    <option value="">All Grades</option>
+                    {% for i in "123456789" %}
+                        <option value="{{ i }}" {% if grade == i %}selected{% endif %}>Grade {{ i }}</option>
+                    {% endfor %}
+                    {% for i in "101112" %}
+                        <option value="{{ i }}" {% if grade == i %}selected{% endif %}>Grade {{ i }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <!-- Search -->
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2">Search</label>
+                <div class="flex">
+                    <input type="text" 
+                           name="search" 
+                           value="{{ search }}"
+                           placeholder="Search tasks..."
+                           class="flex-1 px-3 py-2 border border-gray-300 rounded-l-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                    <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-r-lg">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </form>
+
+        <!-- Quick Filters -->
+        <div class="mt-4 flex flex-wrap gap-2">
+            <a href="?status=open" class="px-3 py-1 bg-green-100 text-green-800 rounded-full text-sm hover:bg-green-200">Open</a>
+            <a href="?status=answered" class="px-3 py-1 bg-blue-100 text-blue-800 rounded-full text-sm hover:bg-blue-200">Answered</a>
+            {% if user_grade %}
+                <a href="?grade={{ user_grade }}" class="px-3 py-1 bg-purple-100 text-purple-800 rounded-full text-sm hover:bg-purple-200">My Grade</a>
+            {% endif %}
+            <a href="{% url 'tasks:my_tasks' %}" class="px-3 py-1 bg-yellow-100 text-yellow-800 rounded-full text-sm hover:bg-yellow-200">My Tasks</a>
+            <a href="{% url 'tasks:my_answers' %}" class="px-3 py-1 bg-indigo-100 text-indigo-800 rounded-full text-sm hover:bg-indigo-200">My Answers</a>
+        </div>
+    </div>
+
+    <!-- Tasks List -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        {% for task in page_obj %}
+        <div class="task-card bg-white rounded-xl shadow-md overflow-hidden hover:shadow-lg transition duration-200">
+            <div class="p-6">
+                <!-- Task Header -->
+                <div class="flex justify-between items-start mb-4">
+                    <div>
+                        <span class="status-badge status-{{ task.status }}">{{ task.get_status_display }}</span>
+                        <span class="ml-2 px-2 py-1 bg-gray-100 text-gray-800 text-xs rounded">{{ task.grade }}th Grade</span>
+                    </div>
+                    <div class="text-right">
+                        <div class="text-lg font-bold text-blue-600">{{ task.points_offered }} pts</div>
+                        <div class="text-sm text-gray-500">reward</div>
+                    </div>
+                </div>
+
+                <!-- Task Title & Subject -->
+                <h3 class="text-xl font-semibold text-gray-900 mb-2">
+                    <a href="{% url 'tasks:task_detail' task.id %}" class="hover:text-blue-600">
+                        {{ task.title }}
+                    </a>
+                </h3>
+                <div class="mb-4">
+                    <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-blue-100 text-blue-800">
+                        <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path>
+                        </svg>
+                        {{ task.subject.name }}
+                    </span>
+                </div>
+
+                <!-- Task Description Preview -->
+                <p class="text-gray-600 mb-4 line-clamp-2">
+                    {{ task.description|truncatechars:150 }}
+                </p>
+
+                <div class="flex items-center justify-between mt-4 pt-4 border-t border-gray-100">
+                    <div class="flex items-center space-x-4">
+                        {% if task.get_available_answer_slots > 0 %}
+                            <span class="text-xs px-2 py-1 bg-green-100 text-green-800 rounded-full">
+                                {{ task.get_available_answer_slots }} Answer{{ task.get_available_answer_slots|pluralize }} left
+                            </span>
+                        {% else %}
+                            <span class="text-xs px-2 py-1 bg-gray-100 text-gray-800 rounded-full">
+                                Full
+                            </span>
+                        {% endif %}
+                    </div>
+                    {% if task.get_has_best_answer %}
+                        <span class="text-yellow-500">
+                            <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                                <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"></path>
+                            </svg>
+                        </span>
+                    {% endif %}
+                </div>
+
+                <!-- Task Footer -->
+                <div class="flex justify-between items-center pt-4 border-t border-gray-100">
+                    <div class="flex items-center">
+                        <div class="flex-shrink-0 h-8 w-8 rounded-full bg-blue-500 flex items-center justify-center text-white font-medium">
+                            {{ task.created_by.user.username|first|upper }}
+                        </div>
+                        <div class="ml-3">
+                            <p class="text-sm font-medium text-gray-900">{{ task.created_by.user.username }}</p>
+                            <p class="text-xs text-gray-500">{{ task.created_at|timesince }} ago</p>
+                        </div>
+                    </div>
+                    
+                    <div class="flex items-center space-x-2">
+                        <span class="text-sm text-gray-600">
+                            <svg class="w-4 h-4 inline mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"></path>
+                            </svg>
+                            {{ task.get_answers_count }} answers
+                        </span>
+                        {% if task.get_has_best_answer %}
+                        <span class="text-yellow-500">
+                            <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                                <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"></path>
+                            </svg>
+                        </span>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-span-full">
+            <div class="text-center py-12">
+                <svg class="mx-auto h-12 w-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                </svg>
+                <h3 class="mt-4 text-lg font-medium text-gray-900">No tasks found</h3>
+                <p class="mt-2 text-gray-500">
+                    {% if status or subject_id or grade or search %}
+                        Try changing your filters or 
+                    {% endif %}
+                    <a href="{% url 'tasks:create_task' %}" class="text-blue-600 hover:text-blue-500">be the first to ask a question!</a>
+                </p>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- Pagination -->
+    {% if page_obj.has_other_pages %}
+    <div class="mt-8 flex justify-center">
+        <nav class="inline-flex rounded-md shadow">
+            {% if page_obj.has_previous %}
+                <a href="?page={{ page_obj.previous_page_number }}{% if status %}&status={{ status }}{% endif %}{% if subject_id %}&subject={{ subject_id }}{% endif %}{% if grade %}&grade={{ grade }}{% endif %}{% if search %}&search={{ search }}{% endif %}" 
+                   class="px-3 py-2 rounded-l-md border border-gray-300 bg-white text-sm font-medium text-gray-500 hover:bg-gray-50">
+                    Previous
+                </a>
+            {% endif %}
+
+            {% for num in page_obj.paginator.page_range %}
+                {% if page_obj.number == num %}
+                    <span class="px-3 py-2 border border-gray-300 bg-blue-600 text-white text-sm font-medium">
+                        {{ num }}
+                    </span>
+                {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+                    <a href="?page={{ num }}{% if status %}&status={{ status }}{% endif %}{% if subject_id %}&subject={{ subject_id }}{% endif %}{% if grade %}&grade={{ grade }}{% endif %}{% if search %}&search={{ search }}{% endif %}" 
+                       class="px-3 py-2 border border-gray-300 bg-white text-sm font-medium text-gray-700 hover:bg-gray-50">
+                        {{ num }}
+                    </a>
+                {% endif %}
+            {% endfor %}
+
+            {% if page_obj.has_next %}
+                <a href="?page={{ page_obj.next_page_number }}{% if status %}&status={{ status }}{% endif %}{% if subject_id %}&subject={{ subject_id }}{% endif %}{% if grade %}&grade={{ grade }}{% endif %}{% if search %}&search={{ search }}{% endif %}" 
+                   class="px-3 py-2 rounded-r-md border border-gray-300 bg-white text-sm font-medium text-gray-500 hover:bg-gray-50">
+                    Next
+                </a>
+            {% endif %}
+        </nav>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

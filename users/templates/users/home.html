@@ -1,0 +1,104 @@
+{% extends 'base.html' %}
+
+{% block title %}Home{% endblock title %}
+
+{% block content %}
+<div class="container mx-auto px-4 py-8">
+    <!-- Hero Section -->
+    <div class="text-center mb-16">
+        <h1 class="text-5xl font-bold text-gray-800 mb-6">
+            Welcome to <span class="text-purple-600">TaskHub</span>
+        </h1>
+        <p class="text-xl text-gray-600 mb-8 max-w-3xl mx-auto">
+            A learning community for students in grades 1-12. 
+            Ask questions, help others, earn points, and climb the leaderboard!
+        </p>
+        
+        {% if not user.is_authenticated %}
+        <div class="flex justify-center space-x-4">
+            <a href="{% url 'users:register' %}" 
+                class="bg-purple-600 hover:bg-purple-700 text-white px-8 py-3 rounded-lg text-lg font-semibold transition duration-300">
+                <i class="fas fa-user-plus mr-2"></i> Join Now
+            </a>
+            <a href="{% url 'users:login' %}" 
+                class="bg-white border border-purple-600 text-purple-600 hover:bg-purple-50 px-8 py-3 rounded-lg text-lg font-semibold transition duration-300">
+                <i class="fas fa-sign-in-alt mr-2"></i> Login
+            </a>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Features Grid -->
+    <div class="grid md:grid-cols-3 gap-8 mb-16">
+        <div class="taskhub-card p-8">
+            <div class="text-center mb-6">
+                <div class="w-16 h-16 bg-purple-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <i class="fas fa-question-circle text-3xl text-purple-600"></i>
+                </div>
+                <h3 class="text-2xl font-bold text-gray-800 mb-3">Ask Questions</h3>
+                <p class="text-gray-600">Stuck on homework? Post your academic questions and get help from fellow students.</p>
+            </div>
+        </div>
+        
+        <div class="taskhub-card p-8">
+            <div class="text-center mb-6">
+                <div class="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <i class="fas fa-hands-helping text-3xl text-green-600"></i>
+                </div>
+                <h3 class="text-2xl font-bold text-gray-800 mb-3">Help Others</h3>
+                <p class="text-gray-600">Share your knowledge by helping other students with their questions.</p>
+            </div>
+        </div>
+        
+        <div class="taskhub-card p-8">
+            <div class="text-center mb-6">
+                <div class="w-16 h-16 bg-yellow-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <i class="fas fa-trophy text-3xl text-yellow-600"></i>
+                </div>
+                <h3 class="text-2xl font-bold text-gray-800 mb-3">Earn Rewards</h3>
+                <p class="text-gray-600">Earn points for helping others and climb the leaderboard to win recognition.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- How It Works -->
+    <div class="taskhub-card p-8 mb-16">
+        <h2 class="text-3xl font-bold text-center text-gray-800 mb-10">How It Works</h2>
+        <div class="grid md:grid-cols-4 gap-6">
+            <div class="text-center">
+                <div class="w-12 h-12 bg-purple-600 text-white rounded-full flex items-center justify-center text-xl font-bold mx-auto mb-4">1</div>
+                <h4 class="font-bold text-lg mb-2">Sign Up</h4>
+                <p class="text-gray-600">Create your free account with your grade level</p>
+            </div>
+            <div class="text-center">
+                <div class="w-12 h-12 bg-purple-600 text-white rounded-full flex items-center justify-center text-xl font-bold mx-auto mb-4">2</div>
+                <h4 class="font-bold text-lg mb-2">Complete Profile</h4>
+                <p class="text-gray-600">Add details to earn your starting points</p>
+            </div>
+            <div class="text-center">
+                <div class="w-12 h-12 bg-purple-600 text-white rounded-full flex items-center justify-center text-xl font-bold mx-auto mb-4">3</div>
+                <h4 class="font-bold text-lg mb-2">Ask & Help</h4>
+                <p class="text-gray-600">Post questions or help other students</p>
+            </div>
+            <div class="text-center">
+                <div class="w-12 h-12 bg-purple-600 text-white rounded-full flex items-center justify-center text-xl font-bold mx-auto mb-4">4</div>
+                <h4 class="font-bold text-lg mb-2">Earn Points</h4>
+                <p class="text-gray-600">Gain rewards and climb the leaderboard</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- CTA Section -->
+    <div class="text-center">
+        <h3 class="text-2xl font-bold text-gray-800 mb-4">Ready to join our learning community?</h3>
+        {% if not user.is_authenticated %}
+        <a href="{% url 'users:register' %}" 
+            class="inline-block bg-gradient-to-r from-purple-600 to-pink-500 hover:from-purple-700 hover:to-pink-600 text-white px-10 py-4 rounded-lg text-xl font-bold transition duration-300">
+            Get Started Free
+        </a>
+        {% else %}
+        <p class="text-gray-600 text-lg">Welcome back! Check your dashboard to continue learning.</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,226 @@
+{% extends 'base.html' %}
+
+{% block title %}My Profile{% endblock %}
+
+{% block content %}
+<div class="container mx-auto px-4 py-12 max-w-4xl">
+    <!-- Header -->
+    <div class="taskhub-card p-8 mb-8">
+        <div class="flex flex-col md:flex-row items-center justify-between">
+            <div class="flex items-center mb-6 md:mb-0">
+                {% if learner.avatar %}
+                <img src="{{ learner.avatar.url }}" alt="Avatar" 
+                     class="w-32 h-32 rounded-full object-cover border-4 border-purple-100 mr-6">
+                {% else %}
+                <div class="w-32 h-32 rounded-full bg-purple-100 border-4 border-purple-200 flex items-center justify-center mr-6">
+                    <i class="fas fa-user text-5xl text-purple-600"></i>
+                </div>
+                {% endif %}
+                <div>
+                    <h1 class="text-3xl font-bold text-gray-800">{{ user.username }}</h1>
+                    <div class="flex items-center mt-3">
+                        <span class="grade-badge mr-4">Grade {{ learner.grade }}</span>
+                        <span class="points-badge">{{ learner.points }} points</span>
+                    </div>
+                    <p class="text-gray-600 mt-2">
+                        Member since {{ learner.created_at|date:"F Y" }}
+                    </p>
+                </div>
+            </div>
+            
+            <div class="text-center">
+                <div class="text-2xl font-bold text-purple-600 mb-1">{{ learner.profile_completion }}%</div>
+                <p class="text-gray-600">Profile Complete</p>
+                <div class="w-32 bg-gray-200 rounded-full h-2 mt-2 mx-auto">
+                    <div class="bg-gradient-to-r from-purple-500 to-pink-500 h-2 rounded-full" 
+                         style="width: {{ learner.profile_completion }}%"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Edit Form -->
+    <div class="taskhub-card p-8 mb-8">
+        <h2 class="text-2xl font-bold text-gray-800 mb-6">
+            <i class="fas fa-user-edit text-purple-600 mr-2"></i>
+            Edit Profile
+        </h2>
+        
+        <form method="post" enctype="multipart/form-data" novalidate>
+            {% csrf_token %}
+            
+            <div class="grid md:grid-cols-2 gap-6">
+                <!-- Grade -->
+                <div class="mb-6">
+                    <label class="block text-sm font-medium text-gray-700 mb-2">
+                        Grade Level
+                    </label>
+                    {{ form.grade }}
+                    {% if form.grade.errors %}
+                    <div class="text-red-600 text-sm mt-1">{{ form.grade.errors }}</div>
+                    {% endif %}
+                </div>
+                
+                <!-- Email -->
+                <div class="mb-6">
+                    <label class="block text-sm font-medium text-gray-700 mb-2">
+                        Email Address
+                    </label>
+                    {{ form.email }}
+                    {% if form.email.errors %}
+                    <div class="text-red-600 text-sm mt-1">{{ form.email.errors }}</div>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <!-- Subjects -->
+            <div class="mb-6">
+                <label class="block text-sm font-medium text-gray-700 mb-2">
+                    Favorite Subjects
+                </label>
+                {{ form.subjects }}
+                {% if form.subjects.errors %}
+                <div class="text-red-600 text-sm mt-1">{{ form.subjects.errors }}</div>
+                {% endif %}
+                <p class="text-gray-500 text-xs mt-1">Hold Ctrl/Cmd to select multiple subjects</p>
+            </div>
+            
+            <div class="grid md:grid-cols-2 gap-6">
+                <!-- School -->
+                <div class="mb-6">
+                    <label class="block text-sm font-medium text-gray-700 mb-2">
+                        School Name
+                    </label>
+                    {{ form.school }}
+                    {% if form.school.errors %}
+                    <div class="text-red-600 text-sm mt-1">{{ form.school.errors }}</div>
+                    {% endif %}
+                </div>
+                
+                <!-- Birthday -->
+                <div class="mb-6">
+                    <label class="block text-sm font-medium text-gray-700 mb-2">
+                        Birthday
+                    </label>
+                    {{ form.birthday }}
+                    {% if form.birthday.errors %}
+                    <div class="text-red-600 text-sm mt-1">{{ form.birthday.errors }}</div>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <!-- Avatar -->
+            <div class="mb-8">
+                <label class="block text-sm font-medium text-gray-700 mb-2">
+                    Profile Picture
+                </label>
+                {{ form.avatar }}
+                {% if form.avatar.errors %}
+                <div class="text-red-600 text-sm mt-1">{{ form.avatar.errors }}</div>
+                {% endif %}
+                
+                {% if learner.avatar %}
+                <div class="mt-4 flex items-center">
+                    <img src="{{ learner.avatar.url }}" alt="Current avatar" 
+                         class="w-20 h-20 rounded-full object-cover border-2 border-gray-200 mr-4">
+                    <div>
+                        <p class="text-sm text-gray-600">Current picture</p>
+                        <label class="inline-flex items-center mt-1">
+                            <input type="checkbox" name="avatar-clear" id="avatar-clear_id" class="mr-2">
+                            <span class="text-sm text-gray-600">Remove picture</span>
+                        </label>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+            
+            <!-- Buttons -->
+            <div class="flex space-x-4">
+                <button type="submit" 
+                        class="flex-1 bg-gradient-to-r from-purple-600 to-pink-500 hover:from-purple-700 hover:to-pink-600 text-white font-semibold py-3 px-6 rounded-lg transition duration-300">
+                    <i class="fas fa-save mr-2"></i> Save Changes
+                </button>
+                <a href="{% url 'users:dashboard' %}" 
+                   class="flex-1 border border-gray-300 text-gray-700 hover:bg-gray-50 font-semibold py-3 px-6 rounded-lg text-center transition duration-300">
+                    Cancel
+                </a>
+            </div>
+        </form>
+    </div>
+    
+    <!-- Profile Stats -->
+    <div class="taskhub-card p-8">
+        <h3 class="text-xl font-bold text-gray-800 mb-6">Profile Statistics</h3>
+        <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
+            <div class="text-center p-4 border border-gray-100 rounded-lg">
+                <div class="text-2xl font-bold text-purple-600 mb-1">{{ learner.points }}</div>
+                <p class="text-gray-600">Total Points</p>
+            </div>
+            <div class="text-center p-4 border border-gray-100 rounded-lg">
+                <div class="text-2xl font-bold text-green-600 mb-1">{{ learner.profile_completion }}%</div>
+                <p class="text-gray-600">Completion</p>
+            </div>
+            <div class="text-center p-4 border border-gray-100 rounded-lg">
+                <div class="text-2xl font-bold text-blue-600 mb-1">
+                    {% if learner.subjects.count %}{{ learner.subjects.count }}{% else %}0{% endif %}
+                </div>
+                <p class="text-gray-600">Subjects</p>
+            </div>
+            <div class="text-center p-4 border border-gray-100 rounded-lg">
+                <div class="text-2xl font-bold text-yellow-600 mb-1">
+                    {{ learner.grade }}
+                </div>
+                <p class="text-gray-600">Grade Level</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Update profile completion in real-time
+    document.addEventListener('DOMContentLoaded', function() {
+        const form = document.querySelector('form');
+        const completionDisplay = document.querySelector('.text-purple-600.text-2xl');
+        const progressBar = document.querySelector('.bg-gradient-to-r');
+        
+        if (form && completionDisplay && progressBar) {
+            // Function to calculate completion
+            function calculateCompletion() {
+                let completed = 0;
+                let total = 6; // 6 fields total
+                
+                // Check grade
+                if (form.querySelector('[name="grade"]').value) completed++;
+                
+                // Check email
+                if (form.querySelector('[name="email"]').value.trim()) completed++;
+                
+                // Check subjects
+                if (form.querySelector('[name="subjects"]').selectedOptions.length > 0) completed++;
+                
+                // Check school
+                if (form.querySelector('[name="school"]').value.trim()) completed++;
+                
+                // Check birthday
+                if (form.querySelector('[name="birthday"]').value) completed++;
+                
+                // Check avatar (simplified - just check if file is selected)
+                if (form.querySelector('[name="avatar"]').files.length > 0) completed++;
+                
+                const percentage = Math.round((completed / total) * 100);
+                completionDisplay.textContent = percentage + '%';
+                progressBar.style.width = percentage + '%';
+            }
+            
+            // Add event listeners to form fields
+            const inputs = form.querySelectorAll('input, select');
+            inputs.forEach(input => {
+                input.addEventListener('change', calculateCompletion);
+                input.addEventListener('input', calculateCompletion);
+            });
+        }
+    });
+</script>
+{% endblock %}

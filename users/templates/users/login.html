@@ -1,0 +1,86 @@
+{% extends 'base.html' %}
+
+{% block title %}Login{% endblock %}
+
+{% block content %}
+<div class="min-h-[80vh] flex items-center justify-center bg-gray-50 py-8 px-4">
+    <div class="max-w-md w-full">
+        <!-- Card -->
+        <div class="taskhub-card p-8">
+            <div class="text-center mb-8">
+                <h2 class="text-3xl font-bold text-gray-800">Welcome Back</h2>
+                <p class="text-gray-600 mt-2">Login to your TaskHub account</p>
+            </div>
+
+            <form method="post" novalidate>
+                {% csrf_token %}
+                
+                {% if form.non_field_errors %}
+                <div class="alert-error p-4 rounded-lg mb-6 border">
+                    {% for error in form.non_field_errors %}
+                    <p>{{ error }}</p>
+                    {% endfor %}
+                </div>
+                {% endif %}
+
+                <!-- Username -->
+                <div class="mb-6">
+                    <label for="id_username" class="block text-sm font-medium text-gray-700 mb-2">
+                        Username
+                    </label>
+                    {{ form.username }}
+                    {% if form.username.errors %}
+                    <div class="text-red-600 text-sm mt-1">
+                        {% for error in form.username.errors %}
+                        <p>{{ error }}</p>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+                </div>
+
+                <!-- Password -->
+                <div class="mb-8">
+                    <label for="id_password" class="block text-sm font-medium text-gray-700 mb-2">
+                        Password
+                    </label>
+                    {{ form.password }}
+                    {% if form.password.errors %}
+                    <div class="text-red-600 text-sm mt-1">
+                        {% for error in form.password.errors %}
+                        <p>{{ error }}</p>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+                </div>
+
+                <!-- Remember Me -->
+                <div class="flex items-center mb-6">
+                    <input type="checkbox" id="remember" name="remember" class="w-4 h-4 text-purple-600 border-gray-300 rounded focus:ring-purple-500">
+                    <label for="remember" class="ml-2 text-sm text-gray-700">Remember me</label>
+                </div>
+
+                <!-- Submit Button -->
+                <button type="submit" 
+                        class="w-full bg-purple-600 hover:bg-purple-700 text-white font-semibold py-3 px-4 rounded-lg transition duration-300">
+                    <i class="fas fa-sign-in-alt mr-2"></i> Login
+                </button>
+            </form>
+
+            <!-- Divider -->
+            <div class="flex items-center my-8">
+                <div class="flex-grow border-t border-gray-300"></div>
+                <span class="mx-4 text-gray-500 text-sm">New to TaskHub?</span>
+                <div class="flex-grow border-t border-gray-300"></div>
+            </div>
+
+            <!-- Registration Link -->
+            <div class="text-center">
+                <a href="{% url 'users:register' %}" 
+                   class="inline-block w-full border border-purple-600 text-purple-600 hover:bg-purple-50 font-semibold py-3 px-4 rounded-lg transition duration-300">
+                    <i class="fas fa-user-plus mr-2"></i> Create New Account
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

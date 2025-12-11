@@ -1,0 +1,227 @@
+<!-- templates/tasks/create_task.html -->
+{% extends 'tasks/base_task.html' %}
+{% block title %}Create Task{% endblock title %}
+
+{% block task_content %}
+<div class="max-w-4xl mx-auto">
+    <!-- Header -->
+    <div class="mb-8">
+        <h1 class="text-3xl font-bold text-gray-900">Ask a Question</h1>
+        <p class="text-gray-600 mt-2">Post your academic question and offer points for the best answer</p>
+    </div>
+
+    <!-- Current Points -->
+    <div class="bg-blue-50 border border-blue-200 rounded-xl p-6 mb-8">
+        <div class="flex items-center justify-between">
+            <div>
+                <h3 class="text-lg font-medium text-gray-900">Your Available Points</h3>
+                <p class="text-gray-600 mt-1">Points will be deducted when you post the question</p>
+            </div>
+            <div class="text-right">
+                <div class="text-3xl font-bold text-blue-600">{{ user.learner.points }}</div>
+                <p class="text-sm text-gray-500">points available</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Form -->
+    <div class="bg-white rounded-xl shadow-lg p-8">
+        <form method="post">
+            {% csrf_token %}
+            
+            <!-- Title Field -->
+            <div class="mb-6">
+                <label class="block text-sm font-medium text-gray-700 mb-2">
+                    Question Title *
+                </label>
+                {{ form.title }}
+                {% if form.title.errors %}
+                    <p class="mt-1 text-sm text-red-600">{{ form.title.errors }}</p>
+                {% endif %}
+                <p class="mt-1 text-sm text-gray-500">Be specific about what you need help with</p>
+            </div>
+
+            <!-- Description Field -->
+            <div class="mb-6">
+                <label class="block text-sm font-medium text-gray-700 mb-2">
+                    Detailed Description *
+                </label>
+                {{ form.description }}
+                {% if form.description.errors %}
+                    <p class="mt-1 text-sm text-red-600">{{ form.description.errors }}</p>
+                {% endif %}
+                <p class="mt-1 text-sm text-gray-500">
+                    Include all relevant information, equations, or context
+                </p>
+            </div>
+
+            <!-- Subject and Grade Fields -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">
+                        Subject *
+                    </label>
+                    {{ form.subject }}
+                    {% if form.subject.errors %}
+                        <p class="mt-1 text-sm text-red-600">{{ form.subject.errors }}</p>
+                    {% endif %}
+                </div>
+                
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">
+                        Grade Level *
+                    </label>
+                    {{ form.grade }}
+                    {% if form.grade.errors %}
+                        <p class="mt-1 text-sm text-red-600">{{ form.grade.errors }}</p>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Points Offered Field -->
+            <div class="mb-6">
+                <label class="block text-sm font-medium text-gray-700 mb-2">
+                    Points Reward *
+                </label>
+                <div class="relative">
+                    {{ form.points_offered }}
+                </div>
+                {% if form.points_offered.errors %}
+                    <p class="mt-1 text-sm text-red-600">{{ form.points_offered.errors }}</p>
+                {% endif %}
+                <p class="mt-1 text-sm text-gray-500">
+                    Choose between 1-100 points. Higher rewards attract more answers!
+                </p>
+                
+                <!-- Points Preview -->
+                <div id="points-preview" class="mt-4 p-4 bg-blue-50 rounded-lg">
+                    <div class="flex justify-between items-center">
+                        <div>
+                            <p class="font-medium text-gray-900">After posting, you'll have:</p>
+                            <p class="text-sm text-gray-600">Current points - reward = remaining points</p>
+                        </div>
+                        <div class="text-right">
+                            <div id="remaining-points" class="text-2xl font-bold text-blue-600">
+                                {{ user.learner.points|add:"-10" }}
+                            </div>
+                            <p class="text-sm text-gray-500">remaining points</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mb-6">
+                <label class="block text-sm font-medium text-gray-700 mb-2">
+                    Maximum Answers *
+                </label>
+                <div class="relative">
+                    {{ form.max_answers }}
+                </div>
+                {% if form.max_answers.errors %}
+                    <p class="mt-1 text-sm text-red-600">{{ form.max_answers.errors }}</p>
+                {% endif %}
+                <p class="mt-1 text-sm text-gray-500">
+                    Maximum number of different users who can answer (1-10)
+                </p>
+            </div>
+
+            <!-- Due Date Field -->
+            <div class="mb-8">
+                <label class="block text-sm font-medium text-gray-700 mb-2">
+                    Due Date (Optional)
+                </label>
+                {{ form.due_date }}
+                {% if form.due_date.errors %}
+                    <p class="mt-1 text-sm text-red-600">{{ form.due_date.errors }}</p>
+                {% endif %}
+                <p class="mt-1 text-sm text-gray-500">
+                    Set a deadline for when you need the answer
+                </p>
+            </div>
+
+            <!-- Form Actions -->
+            <div class="flex justify-end space-x-4 pt-6 border-t border-gray-200">
+                <a href="{% url 'tasks:task_list' %}" 
+                   class="px-6 py-3 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50">
+                    Cancel
+                </a>
+                <button type="submit" 
+                        class="px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-medium">
+                    Post Question
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Tips Section -->
+    <div class="mt-8 bg-yellow-50 border border-yellow-200 rounded-xl p-6">
+        <h3 class="text-lg font-medium text-yellow-800 mb-3">Tips for Getting Good Answers</h3>
+        <ul class="space-y-2">
+            <li class="flex items-start">
+                <svg class="w-5 h-5 text-yellow-600 mr-2 mt-0.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                </svg>
+                <span class="text-yellow-700">Be specific and clear about what you need help with</span>
+            </li>
+            <li class="flex items-start">
+                <svg class="w-5 h-5 text-yellow-600 mr-2 mt-0.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                </svg>
+                <span class="text-yellow-700">Include relevant equations, diagrams, or context</span>
+            </li>
+            <li class="flex items-start">
+                <svg class="w-5 h-5 text-yellow-600 mr-2 mt-0.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                </svg>
+                <span class="text-yellow-700">Higher point rewards attract more attention</span>
+            </li>
+            <li class="flex items-start">
+                <svg class="w-5 h-5 text-yellow-600 mr-2 mt-0.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                </svg>
+                <span class="text-yellow-700">Remember to mark the best answer when you receive helpful responses</span>
+            </li>
+        </ul>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    function updatePointsPreview(points) {
+        const currentPoints = {{ user.learner.points }};
+        const remaining = currentPoints - parseInt(points);
+        document.getElementById('remaining-points').textContent = remaining;
+        
+        // Update colors based on remaining points
+        const preview = document.getElementById('points-preview');
+        if (remaining < 0) {
+            preview.classList.remove('bg-blue-50');
+            preview.classList.add('bg-red-50');
+            document.getElementById('remaining-points').classList.remove('text-blue-600');
+            document.getElementById('remaining-points').classList.add('text-red-600');
+        } else if (remaining < 50) {
+            preview.classList.remove('bg-blue-50');
+            preview.classList.add('bg-yellow-50');
+            document.getElementById('remaining-points').classList.remove('text-blue-600');
+            document.getElementById('remaining-points').classList.add('text-yellow-600');
+        } else {
+            preview.classList.remove('bg-red-50', 'bg-yellow-50');
+            preview.classList.add('bg-blue-50');
+            document.getElementById('remaining-points').classList.remove('text-red-600', 'text-yellow-600');
+            document.getElementById('remaining-points').classList.add('text-blue-600');
+        }
+    }
+    
+    // Initialize preview
+    document.addEventListener('DOMContentLoaded', function() {
+        const initialPoints = document.getElementById('id_points_offered').value;
+        updatePointsPreview(initialPoints);
+        
+        // Add event listener to points input
+        document.getElementById('id_points_offered').addEventListener('input', function(e) {
+            updatePointsPreview(e.target.value);
+        });
+    });
+</script>
+{% endblock %}
